@@ -1,0 +1,4 @@
+package net.fhirfactory.harmonia.model.cim.archimate.implementation;
+
+public class WorkPackage extends ImplementationElement {
+}
