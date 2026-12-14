@@ -20,9 +20,22 @@ import net.fhirfactory.harmonia.model.cim.archimate.relationship.Relationship;
  * Call {@link #validate()} on the complete intended root to check containment and local-reference integrity.
  */
 public abstract class Element {
+    private final ElementDigest digest;
     private final List<LocalIdentifier> localIdentifiers = new ArrayList<>();
     private final List<InternalReference> internalReferences = new ArrayList<>();
     private final List<DataConceptAspect> aspects = new ArrayList<>();
+
+    public Element() {
+        this(ElementDigest.empty());
+    }
+
+    protected Element(ElementDigest digest) {
+        this.digest = Objects.requireNonNull(digest, "digest");
+    }
+
+    public final ElementDigest digest() {
+        return digest;
+    }
 
     public final void addLocalIdentifier(LocalIdentifier identifier) {
         localIdentifiers.add(Objects.requireNonNull(identifier, "identifier"));

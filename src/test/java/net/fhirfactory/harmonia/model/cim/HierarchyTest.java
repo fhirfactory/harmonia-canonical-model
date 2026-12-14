@@ -204,4 +204,12 @@ class HierarchyTest {
             assertFalse(java.lang.reflect.Modifier.isAbstract(concreteType.getModifiers()), concreteType.getName());
         }
     }
+
+    static String archimatePackageName() {
+        return ARCHIMATE_PACKAGE;
+    }
+
+    static Set<String> archimateTypeNames() {
+        return ARCHIMATE_TYPES;
+    }
 }

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import net.fhirfactory.harmonia.model.cim.Element;
+import net.fhirfactory.harmonia.model.cim.ElementDigest;
 import net.fhirfactory.harmonia.model.cim.InternalReference;
 import net.fhirfactory.harmonia.model.cim.datatypes.Coding;
 import net.fhirfactory.harmonia.model.cim.datatypes.Period;
@@ -18,6 +19,11 @@ public abstract class Relationship extends Element {
     private Period effective;
 
     protected Relationship(InternalReference source, InternalReference target) {
+        this(source, target, ElementDigest.empty());
+    }
+
+    protected Relationship(InternalReference source, InternalReference target, ElementDigest digest) {
+        super(digest);
         this.source = Objects.requireNonNull(source, "source");
         this.target = Objects.requireNonNull(target, "target");
     }

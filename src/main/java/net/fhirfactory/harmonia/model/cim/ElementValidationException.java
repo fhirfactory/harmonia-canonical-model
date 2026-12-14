@@ -5,7 +5,8 @@ public final class ElementValidationException extends RuntimeException {
         CONTAINMENT_CYCLE,
         SHARED_CONTAINMENT,
         DUPLICATE_LOCAL_IDENTIFIER,
-        UNRESOLVED_LOCAL_REFERENCE
+        UNRESOLVED_LOCAL_REFERENCE,
+        DUPLICATE_DIGEST_SEQUENCE
     }
 
     private final Reason reason;
