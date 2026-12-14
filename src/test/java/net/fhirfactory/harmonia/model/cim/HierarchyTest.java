@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -164,8 +165,8 @@ class HierarchyTest {
     }
 
     @Test
-    void archimateClasspathMatchesAcceptedTypesAndExcludesJunction() throws IOException {
-        Path classes = Path.of(Element.class.getProtectionDomain().getCodeSource().getLocation().getPath());
+    void archimateClasspathMatchesAcceptedTypesAndExcludesJunction() throws IOException, URISyntaxException {
+        Path classes = Path.of(Element.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         Path packageDirectory = classes.resolve(ARCHIMATE_PACKAGE.replace('.', '/'));
         Set<String> actual;
         try (var classFiles = Files.walk(packageDirectory)) {
@@ -181,8 +182,8 @@ class HierarchyTest {
     }
 
     @Test
-    void modelCoreBytecodeHasNoDependencyOnCim() throws IOException {
-        Path classes = Path.of(Element.class.getProtectionDomain().getCodeSource().getLocation().getPath());
+    void modelCoreBytecodeHasNoDependencyOnCim() throws IOException, URISyntaxException {
+        Path classes = Path.of(Element.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         Path coreDirectory = classes.resolve("net/fhirfactory/harmonia/model/core");
         try (var classFiles = Files.walk(coreDirectory)) {
             assertTrue(classFiles.filter(path -> path.toString().endsWith(".class"))

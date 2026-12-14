@@ -1,6 +1,7 @@
 package net.fhirfactory.harmonia.model.cim;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.OffsetDateTime;
@@ -16,7 +17,7 @@ class DatatypesTest {
         assertEquals("2026", coding.version());
         assertEquals("CAN_BE_FULFILLED", coding.code());
         assertEquals("Can be fulfilled", coding.display());
-        assertThrows(NullPointerException.class, () -> new Coding(null, null, null, null));
+        assertThrows(IllegalArgumentException.class, () -> new Coding(null, null, null, null));
         assertThrows(IllegalArgumentException.class, () -> new Coding(null, null, " ", null));
     }
 
@@ -24,8 +25,15 @@ class DatatypesTest {
     void periodAllowsOpenBoundsAndRejectsReversedIntervals() {
         OffsetDateTime start = OffsetDateTime.parse("2026-12-13T08:00:00+11:00");
         OffsetDateTime end = OffsetDateTime.parse("2026-12-13T12:00:00+11:00");
-        assertEquals(new Period(start, end), new Period(start, end));
-        assertEquals(new Period(start, null), new Period(start, null));
+        Period period = new Period(start, end);
+        assertEquals(new net.fhirfactory.harmonia.model.cim.datatypes.FhirDateTime("2026-12-13T08:00:00+11:00"),
+                period.start());
+        assertEquals(new net.fhirfactory.harmonia.model.cim.datatypes.FhirDateTime("2026-12-13T12:00:00+11:00"),
+                period.end());
+        Period open = new Period(start, null);
+        assertEquals(new net.fhirfactory.harmonia.model.cim.datatypes.FhirDateTime("2026-12-13T08:00:00+11:00"),
+                open.start());
+        assertNull(open.end());
         assertThrows(IllegalArgumentException.class, () -> new Period(end, start));
     }
 }

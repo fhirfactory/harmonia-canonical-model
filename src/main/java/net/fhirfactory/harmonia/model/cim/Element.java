@@ -12,7 +12,13 @@ import java.util.Objects;
 import java.util.Optional;
 import net.fhirfactory.harmonia.model.cim.archimate.relationship.Relationship;
 
-/** Common, standalone foundation for canonical semantic elements. */
+/**
+ * Common, standalone foundation for canonical semantic elements. Subclasses expose only actual contained
+ * {@code Element} values through {@link #collectChildren(List)} and only HCIM internal references through
+ * {@link #collectReferences(List)}; ordinary datatype fields are inspected by their owning value and are not
+ * implicitly treated as children or local bindings. Hooks append fields in declaration and occurrence order.
+ * Call {@link #validate()} on the complete intended root to check containment and local-reference integrity.
+ */
 public abstract class Element {
     private final List<LocalIdentifier> localIdentifiers = new ArrayList<>();
     private final List<InternalReference> internalReferences = new ArrayList<>();

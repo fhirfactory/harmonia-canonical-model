@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.OffsetDateTime;
@@ -33,6 +34,12 @@ class DataConceptAspectTest {
         assertFalse(first.evidence().isPresent());
         assertFalse(first.assertedAt().isPresent());
         assertFalse(first.assessedAt().isPresent());
+    }
+
+    @Test
+    void governedMeaningRequiresACodeEvenWhenPartialCodingIsPreserved() {
+        assertThrows(NullPointerException.class,
+                () -> new DataConceptAspect(new Coding("urn:meaning", null, null, "display only")));
     }
 
     @Test

@@ -22,6 +22,22 @@ Compare the [prior register](../candidate-revision/07-decisions.md) and [indepen
 | D16 new | Junction excluded from classes and instances. Preserve external meaning or refuse. | Verify explicit condition truth cases including uncertainty and unsupported synchronisation. |
 | D17 new | Clean canonical names in model.cim. Separate external namespace. Qualify the two Location types. | Propose cim.spatial.Location under cim.archimate.Location alongside cim.Location. Verify collision-free references. |
 
+## ElementDigest architectural acceptance
+
+**ACCEPTED · Solution Architect · 13 December 2026 · Decision process closed**
+
+The Solution Architect formally accepted the [ElementDigest amendment](../proposals/hcim-element-digest/02-proposed-amendment.md), including [DR-1 through DR-5 and their rationale](../proposals/hcim-element-digest/04-open-decisions.md). This disposition applies to the amendment alone. The standing of other candidate decisions is unchanged.
+
+| Decision | Binding outcome |
+|---|---|
+| DR-1 | Sequence numbers are unique within each Digest. Gaps are permitted. Preserve repeated content at distinct numbers. Sequence determines semantic order independently of collection and serialisation order. Equality includes all four entry fields and the complete ordered occurrences. Preserve exact Topic versions during interchange even though Topic path equality ignores versions. |
+| DR-2 | Every HCIM Element owns a non-null immutable ElementDigest from construction, empty by default. Digest changes require a successor Element. No automatic child aggregation or separate Element versioning framework. |
+| DR-3 | Immutable ElementDigestEntry has `int sequence`, `Topic qualifier`, `Topic structure` and `String value`. TopicMask applies to the two Topics. |
+| DR-4 | Use governed Calliope canonical identifiers and version conventions for qualification and structure. Structure identifies a FHIR datatype, HCIM datatype or JSON representation independently of Java class names. |
+| DR-5 | [Increment 3](09-readiness.md) begins with ElementDigest and ElementDigestEntry. Increment 2 must first complete corrective implementation, independent review and formal acceptance. |
+
+The HCIM hierarchy, DataConceptAspect responsibilities, native FHIR preservation and IU Digest contracts remain unchanged. Only an explicit governed transformation may project Element information into an IU Digest. This decision neither accepts Increment 2 nor authorises implementation.
+
 ## Outstanding boundaries
 
 * D03 retains the [owner evidence](../hcim-iu-boundary.md). Reconcile IU Topic and compressed UUID versus concept name and id, placement of cache and Active Generation, string versions versus numeric revisions, and structure version versus schema Topic and media type before dependent durable integration.

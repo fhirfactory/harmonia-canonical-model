@@ -19,6 +19,7 @@ public final class DataConceptAspect {
 
     public DataConceptAspect(Coding meaning) {
         this.meaning = Objects.requireNonNull(meaning, "meaning");
+        Objects.requireNonNull(meaning.code(), "meaning.code");
     }
 
     public Coding meaning() {
