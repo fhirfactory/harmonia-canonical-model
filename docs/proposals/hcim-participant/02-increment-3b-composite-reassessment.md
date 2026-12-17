@@ -1,0 +1,82 @@
+# B · Increment 3B composite reassessment
+
+**Candidate findings and recommendations · Awaiting Solution Architect disposition**
+
+[Concept](01-participant-concept-assessment.md) · [Attribute decisions by field](03-attribute-disposition-matrix.md) · [Proposed amendment](04-proposed-architectural-amendment.md) · [Open decisions](05-open-decisions.md)
+
+| Candidate | Recommended disposition | Principal unresolved claim |
+| --- | --- | --- |
+| Patient | Specialise Participant. Move general personal information to the independently identifiable Person. | Which registration and which source record substantiate each value? |
+| PractitionerRole | Keep a directory or practice arrangement composite. Distinguish Practitioner as a Participant. | Who, if anyone, occupies each role in this organisation, service and place? |
+| Encounter | Keep an occurrence composite. Bind subjects and participant occurrences separately. | Was a specific practitioner involved, in which capacity and when? |
+| CarePlan | Keep an information composite for intent and related evidence. | Who is responsible for the plan or particular intended work, and what evidence supports that responsibility? |
+
+## Basis and limits
+
+This is a static examination of the four classes, their field, method and record JavaDoc, the [shared fixture](../../../src/test/java/net/fhirfactory/harmonia/model/cim/composite/HealthcareCompositeFixtures.java), [digest tests](../../../src/test/java/net/fhirfactory/harmonia/model/cim/composite/CompositeDigestOwnershipTest.java), [correspondence table](../../../src/test/java/net/fhirfactory/harmonia/model/cim/composite/CompositeFhirCorrespondenceTest.java) and the per-class tests below. The [implementation report](../../hcim-increment-3b-implementation.md) records 19 candidate tests passing. No acceptance run was performed for this investigation.
+
+The tests demonstrate that selected values survive construction, children are traversable, certain local errors are rejected and supplied pins are retained. The fixture creates IU references from concept labels and chosen revision numbers independently of the Java objects. A test comparing those references to themselves after storage cannot prove a match between a native designation, an authoritative IU and the intended target.
+
+R5 comparisons use the `snapshot.element` definitions, cardinalities, target profiles, bindings, comments and constraints in **hl7.fhir.r5.core 5.0.0**, read locally from `org/hl7/fhir/r5/packages/hl7.fhir.r5.core-5.0.0.tgz` in the cached `ca.uhn.hapi.fhir:hapi-fhir-validation-resources-r5:7.2.0` archive. Package SHA-256 is `74b27cd1bfce9e80eaceac431edf230b0945a443564fbf5512f82e5fa50a80d4`. This is reference material only. No dependency, transformation or conformance claim follows.
+
+## 1 · Patient
+
+[Patient.java](../../../src/main/java/net/fhirfactory/harmonia/model/cim/Patient.java#L43) · [Fixture lines 95–139](../../../src/test/java/net/fhirfactory/harmonia/model/cim/composite/HealthcareCompositeFixtures.java#L95) · [Tests](../../../src/test/java/net/fhirfactory/harmonia/model/cim/composite/PatientCompositeTest.java) · [R5 Patient](https://hl7.org/fhir/R5/patient-definitions.html)
+
+**Useful structure.** The candidate distinguishes its local key from two external identifiers. It can own a Role and an Assignment while referring to an independent Person. The second test already exercises a pinned Person source without a contained Actor. This is the strongest starting point for Participant.
+
+**Competing authorities.** The main example owns a generic Actor, a demographic BusinessObject and typed names, gender, birth date, contacts and address directly on Patient. The Actor has no demographic fields. The object carries a digest and a `demographic-record` aspect in Patient context. Only the Patient currently holds those typed values. The defect is ambiguous authority and the need to repeat personal facts across participations. Neither the generic Actor nor that object tells a reader which assertion to prefer after a correction.
+
+Suppose two registrations report different names for the same Person. A reconciled name belongs with the Person and its evidence. Preserve each registration's reported spelling, use, validity, source occurrence and revision separately for faithful interpretation. Never replace an earlier record with the latest demographics. An unverified name remains source evidence. A patient-specific correspondence preference can cite a channel without copying the underlying general contact list.
+
+**The missing instance.** `person`, `patientRole` and `registration` are independently optional. The sample registration has a meaning and local endpoints yet no local key, endpoint roles or effective period. The role instead carries an `active-patient-role` aspect for 2026–2027. If that period describes this person's registration, attach it to the specific Assignment. The Boolean `active` states whether a patient record is in use. The gender correspondence test mentions a patient-role aspect, but the fixture's role assertion concerns activity and supplies no gender evidence.
+
+Keep the patient capacity on the BusinessRole. Keep healthcare designations and preferences on their actual referents, which may be a Patient context, registration or independently identified record. The two sample patient numbers alone cannot settle that choice. Identify the record custodian separately from the nominated provider, delivery organisation, service and treatment location. The GP list currently carries designations alone. The managing organisation designation and edge can disagree. Patient has no delivery-site or service binding. [A](01-participant-concept-assessment.md) covers the five proposed connections and independent Condition timeline.
+
+**R5 implication.** A Patient projection can draw on approved Person evidence, participation administration and qualified links. Preserve the source meaning of administrative gender. The record's `active` default for R5 interpretation does not authorise filling an absent HCIM value, activating an Assignment or managing a Twin. Contact parties, link type and direction, communication preferences and source version are deferred in the candidate. Multiple birth is explicitly unsupported. Names, phone numbers and aspects cannot stand in for those groups.
+
+## 2 · Practitioner and PractitionerRole
+
+[PractitionerRole.java](../../../src/main/java/net/fhirfactory/harmonia/model/cim/PractitionerRole.java#L42) · [Fixture lines 141–178](../../../src/test/java/net/fhirfactory/harmonia/model/cim/composite/HealthcareCompositeFixtures.java#L141) · [Tests](../../../src/test/java/net/fhirfactory/harmonia/model/cim/composite/PractitionerRoleCompositeTest.java) · [R5 Practitioner](https://hl7.org/fhir/R5/practitioner-definitions.html) · [R5 PractitionerRole](https://hl7.org/fhir/R5/practitionerrole-definitions.html)
+
+**The decisive example is an unfilled position.** A clinic can advertise Tuesday availability for a sonographer across two sites while the incumbent is unknown or the post is vacant. The offer remains meaningful after a clinician leaves. The unfilled test accepts an identity alone. Omission of a practitioner gives no independent evidence of a vacancy.
+
+| Reading | What it captures | Limit and recommendation |
+| --- | --- | --- |
+| Additional BusinessRole | Sonographer as a capacity, possibly described by several codes | Sufficient for a simple capacity. It loses the identity of the offer and its changing organisational terms if used alone. |
+| Contextual Assignment | A particular Actor allocated to that capacity for an evidenced period | Appropriate for each evidenced allocation. An unfilled offer has no Actor to bind. Reuse an existing edge when the claim is identical. |
+| Arrangement composite | A directory position connecting roles, organisation, services, places, availability and optional allocations | Preferred for this slice. Retain PractitionerRole as a separate, independently useful concept. A filled arrangement alone supplies no reason to create another Participant or Twin. |
+
+**Professional context.** The fixture's `practitioner` is a bare BusinessActor. Its revision is the source of both allocation and affiliation. Under the new direction, Practitioner brings together Person A, professional capacity and defining Assignment. Reinterpreting the existing pin as a Practitioner composite would make a composite the source of an Actor-to-Role edge.
+
+For a separately evidenced appointment, use A → additional BusinessRole as the Assignment, qualify its professional context by the relevant Practitioner and preserve the arrangement's scope. If only the practitioner designation is known, keep it without fabricating A. When the intended statement is simply that a Practitioner participates under an arrangement, a qualified Association to that context may suffice. An affiliation between A and the organisation requires its own evidence. A directory association to the organisation answers a different question.
+
+**Directory details.** The class lacks the service references in the [earlier sketch](../../candidate-composite-revision/03-examples.md#practitionerrole). A HealthcareService describes an offer, an Organisation an actor, a Location a place. Do not infer a service from specialty or assume every location offers every service. Keep contacts, exceptions and availability in their actual groups. A directory period can describe professional authorisation under an arrangement. A roster, an observed attendance and a Themis decision require distinct evidence.
+
+**R5 implication.** Project Practitioner from permitted personal details, professional identifiers, record status and credential evidence. Preserve qualification code, issuer, period and identifiers independently of any appointment. Project PractitionerRole from the specific arrangement, optional professional context and supported allocations. R5 has one optional `practitioner` and repeated roles, locations and services. Multiple distinct incumbents cannot be silently flattened into that slot. JavaDoc defers `availability` and describes a contact backbone. R5 explicitly uses repeating Availability and ExtendedContactDetail datatypes. The test table calls both supported. Native value storage is demonstrated, source grouping and complete projection remain unproven.
+
+## 3 · Encounter
+
+[Encounter.java](../../../src/main/java/net/fhirfactory/harmonia/model/cim/Encounter.java#L43) · [Participation and Stay](../../../src/main/java/net/fhirfactory/harmonia/model/cim/Encounter.java#L614) · [Fixture lines 180–229](../../../src/test/java/net/fhirfactory/harmonia/model/cim/composite/HealthcareCompositeFixtures.java#L180) · [Tests](../../../src/test/java/net/fhirfactory/harmonia/model/cim/composite/EncounterCompositeTest.java) · [R5 Encounter](https://hl7.org/fhir/R5/encounter-definitions.html)
+
+**Retain a composite for the occurrence.** Its own identifier, status, classes, planned interval, actual interval, events, participants and stays have different scopes. Its subject edge points in a useful direction, Encounter → Patient revision 4. Require the applicable Patient participation and its correspondence to the source designation before clinical reliance. An R5 Group is also possible. A case conference can have a subject who never attends.
+
+**Identify who attended.** The fixture assigns PractitionerRole revision 3 to a local triage role. A directory offer can be unfilled. It cannot by itself identify the attending Actor. The participant record points to a role, leaving the precise Assignment ambiguous if two people share that role. A second record designates a Practitioner with no role binding. Neither matching names nor adjacency proves either distinctness or equivalence of the two participants.
+
+Keep each occurrence with its source actor, type and interval. For evidenced involvement cite the Practitioner participation and applicable arrangement. If a visit-specific role allocation is asserted, identify the actual Actor → encounter Role Assignment and correlate it to that occurrence. Where only involvement is evidenced, prefer a qualified Encounter → Participant Association. A type alone can describe expected involvement while the individual remains unknown. A directory pin alone cannot support historical attendance.
+
+**JavaDoc and temporal findings.** The class and records describe internal bindings as local. `InternalReference` also accepts Snapshot and Current. The stays actually use Snapshots. `validate()` checks only Local resolution. The second stay runs to 10:05 while the actual encounter ends at 09:52, the first stay is labelled active with an end, and the Encounter status is in progress. Retain the supplied evidence and assess the recording instant and scope, including possible recovery after the recorded interval. List order or an end timestamp cannot resolve the apparent tension. No automatic truncation is justified.
+
+**R5 implication.** Status is required. Apply `enc-1` and `enc-2` to participation groups and require a location reference within each projected stay. A Patient or Group participant must also be the subject. R5 has no `Encounter.event` path despite the field comment. A local BusinessEvent may describe admission. An Observation or Condition is an independent clinical assertion. Preserve supported reason, diagnosis and observation links and their own times without transferring custody. The candidate defers reason and diagnosis groups.
+
+## 4 · CarePlan
+
+[CarePlan.java](../../../src/main/java/net/fhirfactory/harmonia/model/cim/CarePlan.java#L43) · [Activity](../../../src/main/java/net/fhirfactory/harmonia/model/cim/CarePlan.java#L604) · [Fixture lines 238–282](../../../src/test/java/net/fhirfactory/harmonia/model/cim/composite/HealthcareCompositeFixtures.java#L238) · [Tests](../../../src/test/java/net/fhirfactory/harmonia/model/cim/composite/CarePlanCompositeTest.java) · [R5 CarePlan](https://hl7.org/fhir/R5/careplan-definitions.html)
+
+**Retain a plan with independent subjects and objectives.** The sample points to the same Patient revision as Encounter. That is coherent for the example. A longitudinal plan can span encounters or changes of registration. Preserve its original Patient context and link further contexts only where evidenced. Recover the Person through the supported binding. A Group subject does not authorise individual membership inferences.
+
+**Distinguish responsibility.** A plan custodian can be an organisation, as in the fixture. A contributor, care team, accountable practitioner and intended performer may all differ. Each planned process has a `responsible-role` aspect whose evidence cites a directory entry. This indicates role evidence only. For a named responsibility, consider a qualified Association from plan or specific work to Practitioner participation. Identify the relevant allocation, duty, mandate, time and evidence. If the work instead requires a capacity, an evidenced Role → planned BusinessProcess Assignment can describe that allocation while leaving the performer open. Preserve an unfilled responsibility at role level. Do not infer acceptance, scheduling or execution.
+
+**Distinguish parts from targets.** Keep a keyed BusinessProcess for a genuinely plan-owned description of intended work. The two external ServiceRequests stay independent. The fixture uses two Compositions, compared to activities by list index in the test, and only one work-to-goal Association. Use the keyed work endpoints to check each claim. A contained process alone supplies no evidence of business Composition. A plan goal need not be supported by every activity. The fixture's independently referenced BusinessObject describes a clinical objective without requiring an ArchiMate motivation Goal.
+
+**R5 implication.** Status, intent and subject are mandatory even though the minimal candidate omits all three. Custodianship includes plan responsibility and attribution, wider than JavaDoc's maintenance wording. An R5 activity may also report performed activity or progress. The required local work in the candidate cannot faithfully stand for every such group. Preserve `careTeam`, `addresses`, `performedActivity` and `progress` as explicit gaps. A work-to-goal edge has no direct base activity field. Plan state cannot establish task completion, clinical outcome or goal attainment. Execution stays with existing operational owners.
